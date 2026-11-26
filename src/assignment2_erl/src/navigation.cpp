@@ -21,7 +21,7 @@
 #include "assignment_msg/msg/aruco_info.hpp"
 #include "assignment_msg/msg/fsm_status.hpp"
 
-namespace assignment1_erl
+namespace assignment2_erl
 {
     /**
      * @class NavigationManager
@@ -266,5 +266,5 @@ namespace assignment1_erl
             cmd_pub_->publish(cmd);
         }
     };
-} // namespace assignment1_erl
-RCLCPP_COMPONENTS_REGISTER_NODE(assignment1_erl::NavigationManager)
+} // namespace assignment2_erl
+RCLCPP_COMPONENTS_REGISTER_NODE(assignment2_erl::NavigationManager)

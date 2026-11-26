@@ -3,13 +3,13 @@ Launch file unificato per ROSbot (Simulazione Gazebo di default e Robot Reale) c
 
 Esempi d'uso:
   # Simulazione Gazebo (default: sim:=true -> Gazebo e RViz attivi, use_sim_time:=true)
-  ros2 launch assignment1_erl spawn_assignment_rosbot.launch.py
+  ros2 launch assignment2_erl spawn_assignment_rosbot.launch.py
 
   # Robot reale (sim:=false -> niente Gazebo, RViz sempre attivo, ROS_DOMAIN_ID impostato)
-  ros2 launch assignment1_erl spawn_assignment_rosbot.launch.py sim:=false robot_number:=2 domain_id:=<dominio>
+  ros2 launch assignment2_erl spawn_assignment_rosbot.launch.py sim:=false robot_number:=2 domain_id:=<dominio>
 
   # Robot reale che pubblica SOLO l'immagine raw (niente topic /compressed)
-  ros2 launch assignment1_erl spawn_assignment_rosbot.launch.py sim:=false robot_number:=2 image_compressed:=false
+  ros2 launch assignment2_erl spawn_assignment_rosbot.launch.py sim:=false robot_number:=2 image_compressed:=false
 """
 
 import os
@@ -34,10 +34,10 @@ from launch_ros.parameter_descriptions import ParameterValue
 
 def generate_launch_description():
 
-    pkg_assignment1_erl = get_package_share_directory('assignment1_erl')
+    pkg_assignment2_erl = get_package_share_directory('assignment2_erl')
 
-    # Permette a Gazebo di trovare package://assignment1_erl/... (es. mesh)
-    gazebo_models_path, _ = os.path.split(pkg_assignment1_erl)
+    # Permette a Gazebo di trovare package://assignment2_erl/... (es. mesh)
+    gazebo_models_path, _ = os.path.split(pkg_assignment2_erl)
     gz_path = os.environ.get('GZ_SIM_RESOURCE_PATH', '')
     os.environ['GZ_SIM_RESOURCE_PATH'] = gz_path + os.pathsep + gazebo_models_path
 
@@ -172,12 +172,12 @@ def generate_launch_description():
 
     rviz_config_arg = DeclareLaunchArgument(
         'rviz_config',
-        default_value=os.path.join(pkg_assignment1_erl, 'rviz', 'urdf.rviz'),
+        default_value=os.path.join(pkg_assignment2_erl, 'rviz', 'urdf.rviz'),
         description="Percorso del file di configurazione di RViz.",
     )
 
-    workspace_root = Path(get_package_prefix('assignment1_erl')).resolve().parents[1]
-    default_output_dir = workspace_root / 'src' / 'assignment1_erl' / 'marker_images_robot'
+    workspace_root = Path(get_package_prefix('assignment2_erl')).resolve().parents[1]
+    default_output_dir = workspace_root / 'src' / 'assignment2_erl' / 'marker_images_robot'
     default_output_dir.mkdir(parents=True, exist_ok=True)
 
     output_dir_arg = DeclareLaunchArgument(
@@ -195,7 +195,7 @@ def generate_launch_description():
 
     urdf_file_path = PathJoinSubstitution(
         [
-            pkg_assignment1_erl,
+            pkg_assignment2_erl,
             'urdf',
             LaunchConfiguration('model'),
         ]
@@ -207,7 +207,7 @@ def generate_launch_description():
 
     world_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            os.path.join(pkg_assignment1_erl, 'launch', 'world.launch.py'),
+            os.path.join(pkg_assignment2_erl, 'launch', 'world.launch.py'),
         ),
         condition=sim_condition,
         launch_arguments={
@@ -290,7 +290,7 @@ def generate_launch_description():
         condition=sim_condition,
         output='screen',
         parameters=[
-            os.path.join(pkg_assignment1_erl, 'config', 'ekf.yaml'),
+            os.path.join(pkg_assignment2_erl, 'config', 'ekf.yaml'),
             {'use_sim_time': use_sim_time},
         ],
     )
@@ -340,7 +340,7 @@ def generate_launch_description():
 
     navigation_container_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            os.path.join(pkg_assignment1_erl, 'launch', 'navigation_container.launch.py'),
+            os.path.join(pkg_assignment2_erl, 'launch', 'navigation_container.launch.py'),
         )
     )
 

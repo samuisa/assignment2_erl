@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(assignment1_erl)
+project(assignment2_erl)
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
@@ -30,7 +30,7 @@ target_link_libraries(navigation_comp PUBLIC
   ${assignment_msg_TARGETS}
 )
 rclcpp_components_register_node(navigation_comp
-  PLUGIN "assignment1_erl::NavigationManager"
+  PLUGIN "assignment2_erl::NavigationManager"
   EXECUTABLE navigation_node
 )
 
@@ -44,7 +44,7 @@ target_link_libraries(fsm_comp PUBLIC
   ${assignment_msg_TARGETS}
 )
 rclcpp_components_register_node(fsm_comp
-  PLUGIN "assignment1_erl::FsmManager"
+  PLUGIN "assignment2_erl::FsmManager"
   EXECUTABLE fsm_node
 )
 
@@ -59,7 +59,7 @@ target_link_libraries(image_detection_comp PUBLIC
   ${assignment_msg_TARGETS}
 )
 rclcpp_components_register_node(image_detection_comp
-  PLUGIN "assignment1_erl::DetectionManager"
+  PLUGIN "assignment2_erl::DetectionManager"
   EXECUTABLE image_detection_node
 )
 
@@ -76,7 +76,7 @@ target_link_libraries(image_annotator_comp PUBLIC
   ${assignment_msg_TARGETS}
 )
 rclcpp_components_register_node(image_annotator_comp
-  PLUGIN "assignment1_erl::ImageAnnotator"
+  PLUGIN "assignment2_erl::ImageAnnotator"
   EXECUTABLE image_annotator_node
 )
 

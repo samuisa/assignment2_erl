@@ -13,11 +13,11 @@ def generate_launch_description():
         description='Name of the Gazebo world file to load'
     )
 
-    pkg_assignment1_erl = get_package_share_directory('assignment1_erl')
+    pkg_assignment2_erl = get_package_share_directory('assignment2_erl')
     pkg_ros_gz_sim = get_package_share_directory('ros_gz_sim')
 
     # Add your own gazebo library path here
-    gazebo_models_path = os.path.join(pkg_assignment1_erl, "models")
+    gazebo_models_path = os.path.join(pkg_assignment2_erl, "models")
 
     gz_path = os.environ.get("GZ_SIM_RESOURCE_PATH", "")
 
@@ -33,7 +33,7 @@ def generate_launch_description():
         ),
         launch_arguments={
             'gz_args': [
-                PathJoinSubstitution([pkg_assignment1_erl, 'worlds', LaunchConfiguration('world')]),
+                PathJoinSubstitution([pkg_assignment2_erl, 'worlds', LaunchConfiguration('world')]),
                 # TextSubstitution(text=' -r -v -v1 --render-engine ogre')],
                 # TextSubstitution(text=' -r -v -v1')],
                 TextSubstitution(text=' -r -v1'),

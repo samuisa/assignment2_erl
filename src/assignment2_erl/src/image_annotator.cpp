@@ -24,7 +24,7 @@
 #include <opencv2/opencv.hpp>
 #include "assignment_msg/msg/aruco_info.hpp"
 
-namespace assignment1_erl
+namespace assignment2_erl
 {
     /**
      * @class ImageAnnotator
@@ -189,4 +189,4 @@ namespace assignment1_erl
         }
     };
 } 
-RCLCPP_COMPONENTS_REGISTER_NODE(assignment1_erl::ImageAnnotator)
+RCLCPP_COMPONENTS_REGISTER_NODE(assignment2_erl::ImageAnnotator)

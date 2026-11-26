@@ -10,17 +10,18 @@ from ament_index_python.packages import get_package_share_directory
 
 def generate_launch_description():
 
-    pkg_assignment1_erl = get_package_share_directory('assignment1_erl')
+    pkg_assignment2_erl = get_package_share_directory('assignment2_erl')
+    pkg_ros2_navigation = get_package_share_directory('ros2_navigation')
 
-    gazebo_models_path, ignore_last_dir = os.path.split(pkg_assignment1_erl)
-    # lets Gazebo find package://assignment1_erl/... (e.g. the meshes)
+    gazebo_models_path, ignore_last_dir = os.path.split(pkg_assignment2_erl)
+    # lets Gazebo find package://assignment2_erl            /... (e.g. the meshes)
     gz_path = os.environ.get("GZ_SIM_RESOURCE_PATH", "")
     os.environ["GZ_SIM_RESOURCE_PATH"] = gz_path + os.pathsep + gazebo_models_path
 
     rviz_launch_arg = DeclareLaunchArgument('rviz', default_value='true', description='Open RViz.')
 
     world_arg = DeclareLaunchArgument(
-        'world', default_value='my_world.sdf', description='Name of the Gazebo world file to load'
+        'world', default_value='assignment.sdf', description='Name of the Gazebo world file to load'
     )
 
     model_arg = DeclareLaunchArgument(
@@ -30,7 +31,7 @@ def generate_launch_description():
     # Define the path to your URDF or Xacro file
     urdf_file_path = PathJoinSubstitution(
         [
-            pkg_assignment1_erl,  # Replace with your package name
+            pkg_assignment2_erl,  # Replace with your package name
             "urdf",
             LaunchConfiguration('model'),  # Replace with your URDF or Xacro file
         ]
@@ -38,7 +39,7 @@ def generate_launch_description():
 
     world_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            os.path.join(pkg_assignment1_erl, 'launch', 'world.launch.py'),
+            os.path.join(pkg_assignment2_erl, 'launch', 'world.launch.py'),
         ),
         launch_arguments={
             'world': LaunchConfiguration('world'),
@@ -49,7 +50,7 @@ def generate_launch_description():
     rviz_node = Node(
         package='rviz2',
         executable='rviz2',
-        arguments=['-d', os.path.join(pkg_assignment1_erl, 'rviz', 'urdf.rviz')],
+        arguments=['-d', os.path.join(pkg_assignment2_erl, 'rviz', 'urdf.rviz')],
         condition=IfCondition(LaunchConfiguration('rviz')),
         parameters=[
             {'use_sim_time': True},
@@ -115,7 +116,7 @@ def generate_launch_description():
         name='ekf_filter_node',
         output='screen',
         parameters=[
-            os.path.join(pkg_assignment1_erl, 'config', 'ekf.yaml'),
+            os.path.join(pkg_assignment2_erl, 'config', 'ekf.yaml'),
             {'use_sim_time': True},
         ],
     )
@@ -124,7 +125,7 @@ def generate_launch_description():
         package="ros_gz_bridge",
         executable="parameter_bridge",
         arguments=[
-            "/clock@rosgraph_msgs/msg/Cloccd k[gz.msgs.Clock",
+            "/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock",
             "/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist",
             "/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry",
             "/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model",
@@ -134,14 +135,29 @@ def generate_launch_description():
             "/camera_joint/cmd_pos@std_msgs/msg/Float64]gz.msgs.Double",
             "/imu@sensor_msgs/msg/Imu[gz.msgs.IMU",
             # "/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan",
-            # "/scan/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked",
-            # "/camera/depth_image@sensor_msgs/msg/Image[gz.msgs.Image",
+            "/scan/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked",
+            "/camera/depth_image@sensor_msgs/msg/Image[gz.msgs.Image",
             # "/camera/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked",
         ],
         output="screen",
         parameters=[
             {'use_sim_time': True},
         ],
+    )
+
+    mapping_launch = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(pkg_ros2_navigation, 'launch', 'mapping.launch.py'),
+        )
+    )
+
+    navigation_launch = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(pkg_ros2_navigation, 'launch', 'navigation.launch.py'),
+        ),
+        launch_arguments={
+            'use_sim_time': 'True',
+        }.items(),
     )
 
     launchDescriptionObject = LaunchDescription()
@@ -156,6 +172,8 @@ def generate_launch_description():
     # launchDescriptionObject.add_action(joint_state_publisher_gui_node)
     launchDescriptionObject.add_action(gz_bridge_node)
     launchDescriptionObject.add_action(gz_image_bridge_node)
+    launchDescriptionObject.add_action(mapping_launch)
     launchDescriptionObject.add_action(ekf_node)
+    # launchDescriptionObject.add_action(navigation_launch)
 
     return launchDescriptionObject

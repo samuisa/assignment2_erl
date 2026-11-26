@@ -20,14 +20,14 @@ case $choice in
 
         # rm -rf build/ log/ install/
 
-        rm src/assignment1_erl/marker_images_robot/*
+        rm src/assignment2_erl/marker_images_robot/*
 
         source /opt/ros/jazzy/setup.bash
         colcon build
         source install/local_setup.bash
 
         cd src/ 
-        ros2 launch assignment1_erl spawn_assignment_robot.launch.py
+        ros2 launch assignment2_erl spawn_assignment_robot.launch.py
         ;;
 
     2)
@@ -36,19 +36,19 @@ case $choice in
 
         # rm -rf build/ log/ install/
 
-        rm src/assignment1_erl/marker_images_robot/*
+        rm src/assignment2_erl/marker_images_robot/*
 
         source /opt/ros/jazzy/setup.bash
         colcon build
         source install/local_setup.bash
 
         cd src/ 
-        ros2 launch assignment1_erl spawn_assignment_robot.launch.py sim:=false robot_number:=1
+        ros2 launch assignment2_erl spawn_assignment_robot.launch.py sim:=false robot_number:=1
         ;;
 
     3)
 
-        rm -rf build/ log/ install/
+        # rm -rf build/ log/ install/
 
         source /opt/ros/jazzy/setup.bash
         colcon build
@@ -56,7 +56,7 @@ case $choice in
 
 
         cd src/ 
-        ros2 launch assignment1_erl spawn_mapping.launch.py
+        ros2 launch assignment2_erl spawn_mapping.launch.py
         ;;
     4)
         
