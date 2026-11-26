@@ -1,0 +1,6 @@
+build/
+install/
+log/
+src/ros_aruco_opencv/
+database/
+rtabmap.db
