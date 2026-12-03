@@ -3,8 +3,8 @@
 echo ""
 echo "PROJECT MENU:"
 echo "--------------------------------"
-echo "1. Compile and launch (1st assignment)"
-echo "2. Compile and launch rosbot (1st assignment)"
+echo "1. Compile and launch (2nd assignment)"
+echo "2. Compile and launch rosbot (2nd assignment)"
 echo "3. Compile and launch mapping node"
 echo "4. Check the active topics list"
 echo "5. Display an active topic"
@@ -27,7 +27,7 @@ case $choice in
         source install/local_setup.bash
 
         cd src/ 
-        ros2 launch assignment2_erl spawn_assignment_robot.launch.py
+        ros2 launch assignment2_erl spawn_assignment2.launch.py
         ;;
 
     2)
@@ -43,7 +43,7 @@ case $choice in
         source install/local_setup.bash
 
         cd src/ 
-        ros2 launch assignment2_erl spawn_assignment_robot.launch.py sim:=false robot_number:=1
+        ros2 launch assignment2_erl spawn_assignment2.launch.py sim:=false robot_number:=1
         ;;
 
     3)

@@ -21,7 +21,7 @@ def generate_launch_description():
     rviz_launch_arg = DeclareLaunchArgument('rviz', default_value='true', description='Open RViz.')
 
     world_arg = DeclareLaunchArgument(
-        'world', default_value='assignment.sdf', description='Name of the Gazebo world file to load'
+        'world', default_value='treasure_world.sdf', description='Name of the Gazebo world file to load'
     )
 
     model_arg = DeclareLaunchArgument(
@@ -69,7 +69,7 @@ def generate_launch_description():
             "-x",
             "0.0",
             "-y",
-            "0.0",
+            "-2.0",
             "-z",
             "0.5",
             "-Y",
