@@ -59,7 +59,7 @@ def generate_launch_description():
             ('odom', '/odometry/filtered'),
             ('depth/image', '/camera/depth_image'),
         ],
-        # arguments=['--delete_db_on_start'],
+        arguments=['--delete_db_on_start'],
     )
 
     launchDescriptionObject = LaunchDescription()

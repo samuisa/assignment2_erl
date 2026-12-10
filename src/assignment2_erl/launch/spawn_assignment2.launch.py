@@ -6,15 +6,18 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution, Command
 from launch_ros.actions import Node
 from ament_index_python.packages import get_package_share_directory
+from launch.conditions import LaunchConfigurationEquals, IfCondition
 
 def generate_launch_description():
 
-    pkg_erl1= get_package_share_directory('assignment2_erl')
+    pkg_erl2= get_package_share_directory('assignment2_erl')
 
-    gazebo_models_path, ignore_last_dir = os.path.split(pkg_erl1)
-    # lets Gazebo find package://erl1/... (e.g. the meshes)
+    gazebo_models_path, ignore_last_dir = os.path.split(pkg_erl2)
+    # lets Gazebo find package://erl2/... (e.g. the meshes)
     gz_path = os.environ.get("GZ_SIM_RESOURCE_PATH", "")
     os.environ["GZ_SIM_RESOURCE_PATH"] = gz_path + os.pathsep + gazebo_models_path
+
+    database_path = os.path.join(pkg_erl2, 'maps', 'rtabmap.db')
 
     rviz_launch_arg = DeclareLaunchArgument(
         'rviz', default_value='true',
@@ -37,14 +40,14 @@ def generate_launch_description():
 
     # Define the path to your URDF or Xacro file
     urdf_file_path = PathJoinSubstitution([
-        pkg_erl1,  # Replace with your package name
+        pkg_erl2,  # Replace with your package name
         "urdf",
         LaunchConfiguration('model')  # Replace with your URDF or Xacro file
     ])
 
     world_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            os.path.join(pkg_erl1, 'launch', 'world.launch.py'),
+            os.path.join(pkg_erl2, 'launch', 'world.launch.py'),
         ),
         launch_arguments={
         'world': LaunchConfiguration('world'),
@@ -55,7 +58,7 @@ def generate_launch_description():
     rviz_node = Node(
         package='rviz2',
         executable='rviz2',
-        arguments=['-d', os.path.join(pkg_erl1, 'rviz', 'urdf.rviz')],
+        arguments=['-d', os.path.join(pkg_erl2, 'rviz', 'urdf.rviz')],
         condition=IfCondition(LaunchConfiguration('rviz')),
         parameters=[
             {'use_sim_time': True},
@@ -118,9 +121,55 @@ def generate_launch_description():
         name='ekf_filter_node',
         output='screen',
         parameters=[
-            os.path.join(pkg_erl1, 'config', 'ekf.yaml'),
+            os.path.join(pkg_erl2, 'config', 'ekf.yaml'),
             {'use_sim_time': True},
              ]
+    )
+
+    rtabmap_node = Node(
+        package='rtabmap_slam',
+        executable='rtabmap',
+        name='rtabmap',
+        output='screen',
+        parameters=[
+            {
+                'frame_id': 'link_chassis',
+                'database_path': database_path,
+                'use_sim_time': True,
+                'subscribe_depth': True,
+                'subscribe_rgb': True,
+                'subscribe_scan_cloud': True,
+                'gen_depth': False,
+                'gen_depth_decimation': 1,
+                'gen_depth_fill_holes_size': 3,
+                'approx_sync': True,
+                'topic_queue_size': 30,
+                'sync_queue_size': 30,
+                'Reg/Force3DoF': 'true',
+                'Reg/Strategy': '1',
+                'RGBD/LinearUpdate': '0.01',
+                'RGBD/AngularUpdate': '0.05',
+                'RGBD/NeighborLinkRefining': 'False',
+                'RGBD/ProximityBySpace': 'false',
+                'RGBD/OptimizeMaxError': '0.1',
+                'Icp/MaxCorrespondenceDistance': '0.3',
+                'Icp/PointToPlane': 'false',
+                'Vis/MinInliers': '15',
+                'Grid/Sensor': '2',
+                'Grid/RangeMin': '0.40',
+                'Grid/RangeMax': '15.0',
+                'Grid/MaxGroundHeight': '-0.02',
+                'Grid/MaxObstacleHeight': '1.5',
+                'wait_for_transform': 0.5,
+            }
+        ],
+        remappings=[
+            ('rgb/image', '/camera/image'),
+            ('rgb/camera_info', '/camera/camera_info'),
+            ('scan_cloud', '/scan/points'),
+            ('odom', '/odometry/filtered'),
+            ('depth/image', '/camera/depth_image'),
+        ],
     )
 
 
@@ -139,8 +188,8 @@ def generate_launch_description():
             "/camera_joint/cmd_pos@std_msgs/msg/Float64]gz.msgs.Double",
             "/imu@sensor_msgs/msg/Imu[gz.msgs.IMU",
            # "/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan",
-           # "/scan/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked",
-           # "/camera/depth_image@sensor_msgs/msg/Image[gz.msgs.Image",
+            "/scan/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked",
+            "/camera/depth_image@sensor_msgs/msg/Image[gz.msgs.Image",
            # "/camera/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked",
 
         ],
@@ -168,5 +217,6 @@ def generate_launch_description():
     launchDescriptionObject.add_action(gz_bridge_node)
     launchDescriptionObject.add_action(gz_image_bridge_node)
     launchDescriptionObject.add_action(ekf_node)
+    launchDescriptionObject.add_action(rtabmap_node)
 
     return launchDescriptionObject
