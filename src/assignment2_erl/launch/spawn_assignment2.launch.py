@@ -140,6 +140,7 @@ def generate_launch_description():
                 'use_sim_time': True,
                 'Mem/IncrementalMemory': 'false',
                 'Mem/InitWMWithAllNodes': 'true',
+                'initial_pose': '0.0 -2.0 0.0 0.0 0.0 0.0',
                 'subscribe_depth': True,
                 'subscribe_rgb': True,
                 'subscribe_scan_cloud': True,
@@ -175,8 +176,6 @@ def generate_launch_description():
             ('depth/image', '/camera/depth_image'),
         ],
     )
-
-
 
     gz_bridge_node = Node(
         package="ros_gz_bridge",

@@ -18,7 +18,7 @@ case $choice in
     1)
         echo "Building workspace and launching Gazebo..."
 
-        rm -rf build/ log/ install/
+        # rm -rf build/ log/ install/
 
         rm src/assignment2_erl/marker_images_robot/*
 
