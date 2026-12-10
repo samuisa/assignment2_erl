@@ -98,6 +98,7 @@ install(DIRECTORY
   urdf
   rviz
   config
+  maps
   DESTINATION share/${PROJECT_NAME}
 )
 

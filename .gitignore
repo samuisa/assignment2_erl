@@ -3,3 +3,4 @@ install/
 log/
 src/ros_aruco_opencv/
 rtabmap.db
+database_backup/

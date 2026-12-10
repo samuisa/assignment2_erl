@@ -1,6 +1,6 @@
 image: rtabmap.pgm
 resolution: 0.05
-origin: [-10.4282, -8.63054, 0.0]
+origin: [-10.5135, -8.66655, 0.0]
 negate: 0
 occupied_thresh: 0.5
 free_thresh: 0.196

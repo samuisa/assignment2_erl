@@ -1,11 +1,12 @@
 import os
+from pathlib import Path
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution, Command
 from launch_ros.actions import Node
-from ament_index_python.packages import get_package_share_directory
+from ament_index_python.packages import get_package_prefix, get_package_share_directory
 from launch.conditions import LaunchConfigurationEquals, IfCondition
 
 def generate_launch_description():
@@ -17,7 +18,8 @@ def generate_launch_description():
     gz_path = os.environ.get("GZ_SIM_RESOURCE_PATH", "")
     os.environ["GZ_SIM_RESOURCE_PATH"] = gz_path + os.pathsep + gazebo_models_path
 
-    database_path = os.path.join(pkg_erl2, 'maps', 'rtabmap.db')
+    workspace_root = Path(get_package_prefix('assignment2_erl')).resolve().parents[1]
+    database_path = str(workspace_root / 'src' / 'assignment2_erl' / 'maps' / 'rtabmap.db')
 
     rviz_launch_arg = DeclareLaunchArgument(
         'rviz', default_value='true',
@@ -136,6 +138,8 @@ def generate_launch_description():
                 'frame_id': 'link_chassis',
                 'database_path': database_path,
                 'use_sim_time': True,
+                'Mem/IncrementalMemory': 'false',
+                'Mem/InitWMWithAllNodes': 'true',
                 'subscribe_depth': True,
                 'subscribe_rgb': True,
                 'subscribe_scan_cloud': True,
