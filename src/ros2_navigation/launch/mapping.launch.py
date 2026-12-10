@@ -36,8 +36,8 @@ def generate_launch_description():
                 'sync_queue_size': 30,
                 'Reg/Force3DoF': 'true',
                 'Reg/Strategy': '1',
-                'RGBD/LinearUpdate': '0.20',
-                'RGBD/AngularUpdate': '0.5',
+                'RGBD/LinearUpdate': '0.01',
+                'RGBD/AngularUpdate': '0.05',
                 'RGBD/NeighborLinkRefining': 'False',
                 'RGBD/ProximityBySpace': 'false',
                 'RGBD/OptimizeMaxError': '0.1',
@@ -59,7 +59,7 @@ def generate_launch_description():
             ('odom', '/odometry/filtered'),
             ('depth/image', '/camera/depth_image'),
         ],
-        arguments=['--delete_db_on_start'],
+        # arguments=['--delete_db_on_start'],
     )
 
     launchDescriptionObject = LaunchDescription()
