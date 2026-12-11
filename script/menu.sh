@@ -27,7 +27,9 @@ case $choice in
         source install/local_setup.bash
 
         cd src/ 
-        ros2 launch assignment2_erl spawn_assignment2.launch.py
+        # ros2 launch assignment2_erl spawn_assignment2.launch.py first_waypoint:=a > assignment2_erl/log/simulation.log 2>&1
+
+        ros2 launch assignment2_erl spawn_assignment2.launch.py first_waypoint:=a 
         ;;
 
     2)

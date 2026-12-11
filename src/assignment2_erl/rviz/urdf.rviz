@@ -104,17 +104,6 @@ Visualization Manager:
         Value: /map_updates
       Use Timestamp: false
       Value: true
-    - Class: rtabmap_rviz_plugins/MapCloud
-      Name: MapCloud
-      Enabled: true
-      Value: true
-      Topic:
-        Value: /mapData
-      Style: Flat Squares
-      Size (m): 0.01
-      Alpha: 1
-      Cloud from scan: false
-      Max depth: 15
   Enabled: true
   Global Options:
     Background Color: 48; 48; 48

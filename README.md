@@ -37,7 +37,7 @@ This launch starts the `assignment.sdf` Gazebo world, spawns the robot, starts t
 
 RTAB-Map is configured to create a 2D occupancy map using the robot's RGB, depth, point-cloud, and odometry data. The launch uses simulated time.
 
-**Database note:** RTAB-Map is launched with `--delete_db_on_start`, so it deletes and recreates its database at `~/Desktop/uni/erl/assignment2/rtabmap.db` each time. Copy the database elsewhere before launching if you need to keep it.
+**Database note:** the mapping launch uses `--delete_db_on_start` and recreates `rtabmap.db` in the workspace root. The `spawn_assignment2.launch.py` mission launch instead uses the prebuilt database at `src/assignment2_erl/maps/rtabmap.db` for localization; it does not start mapping or delete that database.
 
 Stop the simulation with `Ctrl+C` in the launch terminal.
 
@@ -58,6 +58,24 @@ The launch opens RViz with `src/assignment2_erl/rviz/urdf.rviz`. Its initial dis
 - **Image**: select `/camera/image` to view the camera stream.
 
 Use the **Views** panel to choose **Orbit** for a 3D view or **TopDownOrtho** for a top-down map view. Adjust the focal point and distance to frame the scene, then save the layout with **File > Save Config**.
+
+## Launch the treasure-hunt mission
+
+After building and sourcing the workspace, start the robot, load the existing RTAB-Map database, and run the PlanSys2 mission with:
+
+```bash
+ros2 launch assignment2_erl spawn_assignment2.launch.py
+```
+
+The first clue waypoint defaults to `a`. Choose another initial waypoint with the `first_waypoint` launch argument:
+
+```bash
+ros2 launch assignment2_erl spawn_assignment2.launch.py first_waypoint:=c
+```
+
+The controller visits the selected waypoint first, then explores the remaining waypoint markers as needed. Valid values are `a`, `b`, `c`, and `d`.
+
+Each launched process writes its output to its own log files in the ROS 2 log directory (`~/.ros/log/<run>/`), while continuing to print to the terminal. The combined log filename includes the process name and a launch-generated index.
 
 ## Relevant packages
 

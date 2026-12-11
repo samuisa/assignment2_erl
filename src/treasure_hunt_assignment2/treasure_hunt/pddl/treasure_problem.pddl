@@ -10,7 +10,6 @@
 (:init 
     (robot_at rosbot start)
     (robot_free rosbot)
-    (target a)
 )
 
 (:goal 
