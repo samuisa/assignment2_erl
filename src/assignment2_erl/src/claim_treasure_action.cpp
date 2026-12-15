@@ -1,6 +1,7 @@
 #include <chrono>
 #include <string>
 
+#include "geometry_msgs/msg/twist.hpp"
 #include "lifecycle_msgs/msg/transition.hpp"
 #include "plansys2_executor/ActionExecutorClient.hpp"
 #include "rclcpp/rclcpp.hpp"
@@ -14,11 +15,16 @@ public:
   ClaimTreasureAction()
   : plansys2::ActionExecutorClient("claim_treasure_action", 250ms)
   {
+    cmd_vel_pub_ = this->create_publisher<geometry_msgs::msg::Twist>("/cmd_vel", 10);
   }
 
   rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn
   on_activate(const rclcpp_lifecycle::State & previous_state) override
   {
+    cmd_vel_pub_->on_activate();
+    geometry_msgs::msg::Twist stop_msg;  // tutti i campi (linear e angular) sono inizializzati a 0.0
+    cmd_vel_pub_->publish(stop_msg);
+
     active_ = false;
     started_at_ = std::chrono::steady_clock::now();
 
@@ -42,10 +48,12 @@ public:
   on_deactivate(const rclcpp_lifecycle::State & previous_state) override
   {
     active_ = false;
+    cmd_vel_pub_->on_deactivate();
     return ActionExecutorClient::on_deactivate(previous_state);
   }
 
 private:
+  rclcpp_lifecycle::LifecyclePublisher<geometry_msgs::msg::Twist>::SharedPtr cmd_vel_pub_;
   std::string robot_;
   std::string location_;
   std::chrono::steady_clock::time_point started_at_;

@@ -18,9 +18,9 @@ public:
   SearchMarkerAction()
   : plansys2::ActionExecutorClient("search_marker_action", 100ms)
   {
-    search_speed_ = declare_parameter<double>("search_angular_speed", 0.35);
+    search_speed_ = declare_parameter<double>("search_angular_speed", 0.20);
     search_timeout_sec_ = declare_parameter<double>("search_timeout_sec", 25.0);
-    recent_detection_age_sec_ = declare_parameter<double>("recent_detection_age_sec", 5.0);
+    recent_detection_age_sec_ = declare_parameter<double>("recent_detection_age_sec", 3.0);
 
     aruco_info_sub_ = create_subscription<assignment_msg::msg::ArucoInfo>(
       "/aruco_info", 10,
@@ -93,7 +93,7 @@ private:
   int32_t latest_marker_id_{0};
   double search_speed_{0.35};
   double search_timeout_sec_{25.0};
-  double recent_detection_age_sec_{5.0};
+  double recent_detection_age_sec_{3.0};
   bool action_active_{false};
   bool completed_{false};
 

@@ -122,12 +122,15 @@ private:
       }
 
       const auto & coords = locations_[target_location_];
+      const double yaw = std::atan2(coords.second, coords.first);
+
       NavigateToPose::Goal goal_msg;
       goal_msg.pose.header.frame_id = "map";
       goal_msg.pose.header.stamp = now();
       goal_msg.pose.pose.position.x = coords.first;
       goal_msg.pose.pose.position.y = coords.second;
-      goal_msg.pose.pose.orientation.w = 1.0;
+      goal_msg.pose.pose.orientation.z = std::sin(yaw * 0.5);
+      goal_msg.pose.pose.orientation.w = std::cos(yaw * 0.5);
 
       auto send_goal_options = rclcpp_action::Client<NavigateToPose>::SendGoalOptions();
 

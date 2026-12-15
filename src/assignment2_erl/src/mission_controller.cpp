@@ -134,10 +134,11 @@ public:
 
         if (execute_plan(final_plan.value())) {
           RCLCPP_INFO(get_logger(), "*** TREASURE FOUND! Mission accomplished. ***");
-        } else {
-          RCLCPP_ERROR(get_logger(), "Execution of final treasure plan failed.");
+          return;
         }
-        return;
+        RCLCPP_WARN(get_logger(), "Execution of final treasure plan failed; retrying...");
+        rclcpp::sleep_for(1s);
+        continue;
       }
 
       // --- STEP 2: Final goal not reachable yet -> explore unread known targets ---

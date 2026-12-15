@@ -93,6 +93,7 @@ ament_target_dependencies(claim_treasure_action
   lifecycle_msgs
   plansys2_executor
   rclcpp
+  geometry_msgs
 )
 
 add_executable(move_to_action src/move_to_action.cpp)
@@ -136,7 +137,6 @@ install(DIRECTORY
   urdf
   rviz
   config
-  maps
   DESTINATION share/${PROJECT_NAME}
 )
 

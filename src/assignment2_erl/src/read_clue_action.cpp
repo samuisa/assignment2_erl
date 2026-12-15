@@ -24,7 +24,7 @@ public:
   {
     service_timeout_sec_ = declare_parameter<double>("service_timeout_sec", 10.0);
     recent_detection_max_age_sec_ =
-      declare_parameter<double>("recent_detection_max_age_sec", 5.0);
+      declare_parameter<double>("recent_detection_max_age_sec", 3.0);
 
     aruco_info_sub_ = create_subscription<assignment_msg::msg::ArucoInfo>(
       "/aruco_info", 10,
@@ -96,7 +96,7 @@ private:
   int32_t marker_id_{0};
   int32_t latest_marker_id_{0};
   double service_timeout_sec_{10.0};
-  double recent_detection_max_age_sec_{5.0};
+  double recent_detection_max_age_sec_{3.0};
   bool aruco_info_received_{false};
   bool request_sent_{false};
   bool action_active_{false};
