@@ -117,7 +117,13 @@ def generate_launch_description():
         output='screen',
         parameters=[
             os.path.join(pkg_assignment2_erl, 'config', 'ekf.yaml'),
-            {'use_sim_time': True},
+            {
+                'use_sim_time': True,
+                'initial_state': [
+                    0.0, -2.0, 0.0, 0.0, 0.0, 0.0,
+                    0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+                ],
+            },
         ],
     )
 
@@ -134,7 +140,7 @@ def generate_launch_description():
             "/camera/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo",
             "/camera_joint/cmd_pos@std_msgs/msg/Float64]gz.msgs.Double",
             "/imu@sensor_msgs/msg/Imu[gz.msgs.IMU",
-            # "/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan",
+            "/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan",
             "/scan/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked",
             "/camera/depth_image@sensor_msgs/msg/Image[gz.msgs.Image",
             # "/camera/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked",

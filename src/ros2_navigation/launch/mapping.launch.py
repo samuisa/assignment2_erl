@@ -1,69 +1,47 @@
 import os
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument
-from launch.substitutions import LaunchConfiguration
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.conditions import IfCondition
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution, Command
 from launch_ros.actions import Node
-from pathlib import Path
-from ament_index_python.packages import get_package_prefix
+from ament_index_python.packages import get_package_share_directory
 
 def generate_launch_description():
 
+    pkg_ros2_navigation = get_package_share_directory('ros2_navigation')
+
     sim_time_arg = DeclareLaunchArgument(
-        'use_sim_time', default_value='True', description='Flag to enable use_sim_time'
+        'use_sim_time', default_value='True',
+        description='Flag to enable use_sim_time'
     )
 
-    workspace_root = Path(get_package_prefix('ros2_navigation')).resolve().parents[1]
-    db_path = str(workspace_root / 'rtabmap.db')
-    
-    rtabmap_node = Node(
-        package='rtabmap_slam',
-        executable='rtabmap',
-        name='rtabmap',
-        output='screen',
-        parameters=[
-            {
-                'frame_id': 'link_chassis',
-                'database_path': db_path,
+
+    # Path to the Slam Toolbox launch file
+    slam_toolbox_launch_path = os.path.join(
+        get_package_share_directory('slam_toolbox'),
+        'launch',
+        'online_async_launch.py'
+    )
+
+    slam_toolbox_params_path = os.path.join(
+        get_package_share_directory('ros2_navigation'),
+        'config',
+        'slam_toolbox_mapping.yaml'
+    )
+
+
+    slam_toolbox_launch = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(slam_toolbox_launch_path),
+        launch_arguments={
                 'use_sim_time': LaunchConfiguration('use_sim_time'),
-                'subscribe_depth': True,
-                'subscribe_rgb': True,
-                'subscribe_scan_cloud': True,
-                'gen_depth': False,
-                'gen_depth_decimation': 1,
-                'gen_depth_fill_holes_size': 3,
-                'approx_sync': True,
-                'topic_queue_size': 30,
-                'sync_queue_size': 30,
-                'Reg/Force3DoF': 'true',
-                'Reg/Strategy': '1',
-                'RGBD/LinearUpdate': '0.01',
-                'RGBD/AngularUpdate': '0.05',
-                'RGBD/NeighborLinkRefining': 'False',
-                'RGBD/ProximityBySpace': 'false',
-                'RGBD/OptimizeMaxError': '0.1',
-                'Icp/MaxCorrespondenceDistance': '0.3',
-                'Icp/PointToPlane': 'false',
-                'Vis/MinInliers': '15',
-                'Grid/Sensor': '2',
-                'Grid/RangeMin': '0.40',
-                'Grid/RangeMax': '15.0',
-                'Grid/MaxGroundHeight': '-0.02',
-                'Grid/MaxObstacleHeight': '1.5',
-                'wait_for_transform': 0.5,
-            }
-        ],
-        remappings=[
-            ('rgb/image', '/camera/image'),
-            ('rgb/camera_info', '/camera/camera_info'),
-            ('scan_cloud', '/scan/points'),
-            ('odom', '/odometry/filtered'),
-            ('depth/image', '/camera/depth_image'),
-        ],
-        arguments=['--delete_db_on_start'],
+                'slam_params_file': slam_toolbox_params_path,
+        }.items()
     )
 
     launchDescriptionObject = LaunchDescription()
+
     launchDescriptionObject.add_action(sim_time_arg)
-    launchDescriptionObject.add_action(rtabmap_node)
+    launchDescriptionObject.add_action(slam_toolbox_launch)
 
     return launchDescriptionObject

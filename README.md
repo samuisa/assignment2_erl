@@ -1,12 +1,19 @@
-# ROS 2 Mapping Simulation
+# ROS 2 Treasure-Hunt & SLAM Simulation
 
-This repository contains a ROS 2 workspace for running a mobile robot in Gazebo and building a map with RTAB-Map. These instructions cover the `spawn_mapping.launch.py` workflow only.
+This repository contains a ROS 2 Jazzy workspace for running an autonomous differential-drive robot in Gazebo Sim, performing live 2D SLAM with `slam_toolbox`, navigating with Nav2, detecting ArUco markers, and executing a PlanSys2 treasure-hunt mission.
 
 ## Requirements
 
-- Ubuntu with ROS 2 Jazzy
+- Ubuntu 24.04 with ROS 2 Jazzy
 - `colcon`
-- The workspace's ROS 2 dependencies, including Gazebo Sim (`ros_gz`), RViz, `robot_localization`, and `rtabmap_slam`
+- ROS 2 dependencies:
+  - Gazebo Sim integration (`ros_gz_sim`, `ros_gz_bridge`, `ros_gz_image`)
+  - `robot_state_publisher`, `xacro`, `rviz2`
+  - `robot_localization` (EKF)
+  - `slam_toolbox`
+  - `navigation2` (`nav2_bringup`)
+  - `plansys2_bringup`
+  - `aruco_opencv`
 
 ## Build the workspace
 
@@ -25,61 +32,75 @@ source /opt/ros/jazzy/setup.bash
 source install/setup.bash
 ```
 
-## Launch the mapping simulation
+## Launch the treasure-hunt simulation
 
 From the repository root, run:
-
-```bash
-ros2 launch assignment2_erl spawn_mapping.launch.py
-```
-
-This launch starts the `assignment.sdf` Gazebo world, spawns the robot, starts the sensor and clock bridges and the EKF state estimator, and launches RTAB-Map and RViz..
-
-RTAB-Map is configured to create a 2D occupancy map using the robot's RGB, depth, point-cloud, and odometry data. The launch uses simulated time.
-
-**Database note:** the mapping launch uses `--delete_db_on_start` and recreates `rtabmap.db` in the workspace root. The `spawn_assignment2.launch.py` mission launch instead uses the prebuilt database at `src/assignment2_erl/maps/rtabmap.db` for localization; it does not start mapping or delete that database.
-
-Stop the simulation with `Ctrl+C` in the launch terminal.
-
-From the ros2 workspace, run:
-
-```bash
-ros2 run teleop_twist_keyboard teleop_twist_keyboard
-```
-
-This launch is needed in order to move the robot around the environment to map it.
-
-## Configure RViz
-
-The launch opens RViz with `src/assignment2_erl/rviz/urdf.rviz`. Its initial displays are **Grid**, **RobotModel**, and **TF**; the fixed frame is `link_chassis`. To visualize mapping and sensor data, add displays from the **Displays** panel:
-
-- **Map**: select `/map` to see the occupancy map as RTAB-Map publishes it. If needed, set **Global Options > Fixed Frame** to `map`; `link_chassis` is the configured robot frame.
-- **MapCloud**: select `rtabmap_rviz_plugins/MapCloud` to view the point cloud supplied to RTAB-Map.
-- **Image**: select `/camera/image` to view the camera stream.
-
-Use the **Views** panel to choose **Orbit** for a 3D view or **TopDownOrtho** for a top-down map view. Adjust the focal point and distance to frame the scene, then save the layout with **File > Save Config**.
-
-## Launch the treasure-hunt mission
-
-After building and sourcing the workspace, start the robot, load the existing RTAB-Map database, and run the PlanSys2 mission with:
 
 ```bash
 ros2 launch assignment2_erl spawn_assignment2.launch.py
 ```
 
-The first clue waypoint defaults to `a`. Choose another initial waypoint with the `first_waypoint` launch argument:
+This single launch file brings up the entire simulation and autonomy stack with `use_sim_time:=True`:
+
+1. **Gazebo Sim & Robot:** loads `treasure_world.sdf` and spawns `my_robot` at `(x=0.0, y=-2.0, yaw=0.0)` to clear the central wall at `(0, 0)`.
+2. **Bridges & State Estimation:** starts `ros_gz_bridge` (`/clock`, `/cmd_vel`, `/odom`, `/joint_states`, `/imu`, `/scan`, `/camera/camera_info`, `/camera/depth_image`, `/camera_joint/cmd_pos`), `ros_gz_image` (`/camera/image`), `robot_state_publisher`, and `ekf_filter_node` (`robot_localization`), which fuses wheel odometry and IMU data to publish `odom -> link_chassis`.
+3. **Online Mapping (`slam_toolbox`):** runs `online_async_launch.py` in `mapping` mode (`slam_toolbox_mapping.yaml`) to build the 2D `/map` live from `/scan` and publish `map -> odom` (no prebuilt map database is required).
+4. **Navigation (Nav2):** launches the Nav2 stack (`navigation.yaml`) for global/local path planning and obstacle avoidance.
+5. **Vision & Mission Execution:** starts `aruco_tracker` (`ARUCO_ORIGINAL`), `image_detection_node`, PlanSys2 (`treasure_domain.pddl` and `treasure_problem.pddl`), the `oracle` node, the PlanSys2 action performers (`move_to_action`, `search_marker_action`, `read_clue_action`, `pick_key_action`, `claim_treasure_action`), and `mission_controller` (launched after a 5 s delay).
+
+### Launch arguments
+
+The first clue waypoint defaults to `a`. You can select a different starting waypoint (`a`, `b`, `c`, or `d`) or customize the launch with:
 
 ```bash
 ros2 launch assignment2_erl spawn_assignment2.launch.py first_waypoint:=c
 ```
 
-The controller visits the selected waypoint first, then explores the remaining waypoint markers as needed. Valid values are `a`, `b`, `c`, and `d`.
+Other available arguments:
 
-Each launched process writes its output to its own log files in the ROS 2 log directory (`~/.ros/log/<run>/`), while continuing to print to the terminal. The combined log filename includes the process name and a launch-generated index.
+- `rviz` (`true` / `false`, default: `true`): launch RViz2.
+- `x`, `y`, `yaw` (default: `0.0`, `-2.0`, `0.0`): initial robot spawn pose in Gazebo.
+- `world` (default: `treasure_world.sdf`): Gazebo world file inside `assignment2_erl/worlds/`.
+
+Stop the simulation with `Ctrl+C` in the launch terminal.
+
+### Manual teleoperation (optional)
+
+If you want to drive the robot manually to inspect the environment or test SLAM/sensors:
+
+```bash
+ros2 run teleop_twist_keyboard teleop_twist_keyboard
+```
+
+## Logs
+
+- **Simulation & infrastructure nodes** (Gazebo, Nav2, `slam_toolbox`, PlanSys2, `ekf_filter_node`, `aruco_tracker`, RViz) print directly to the terminal and to the standard ROS 2 log directory (`~/.ros/log/`).
+- **Custom mission & action nodes** in `assignment2_erl` redirect their output to dedicated files inside `src/assignment2_erl/log/`:
+  - `mission_controller.log`
+  - `image_detection.log` (and `image_annotator.log` if launched as a standalone node)
+  - `move_to_action.log`
+  - `search_marker_action.log`
+  - `read_clue_action.log`
+  - `pick_key_action.log`
+  - `claim_treasure_action.log`
+
+## Configure RViz
+
+The launch opens RViz with `src/assignment2_erl/rviz/urdf.rviz`, configured with **Fixed Frame** set to `map` and initial displays for **Grid**, **RobotModel**, **TF**, and **Map** (`/map`).
+
+To inspect navigation and sensor data, you can add displays from the **Displays** panel:
+
+- **LaserScan**: select `/scan` to visualize the 2D LiDAR scan.
+- **Map (Costmaps)**: select `/global_costmap/costmap` or `/local_costmap/costmap` to inspect obstacle inflation.
+- **Path**: select `/plan` to view the global path computed by Nav2.
+- **Image**: select `/camera/image` to view the onboard RGB camera feed.
+
+Use the **Views** panel to switch between **Orbit** (3D) and **TopDownOrtho** (2D top-down), then save any layout changes with **File > Save Config**.
 
 ## Relevant packages
 
-- `src/assignment2_erl`: robot description, Gazebo world and simulation launch files
-- `src/ros2_navigation`: RTAB-Map launch configuration and map/navigation assets
-- `src/assignment_msg`: custom ROS messages
-- `src/ros_aruco_opencv`: ArUco tracker and message packages
+- `src/assignment2_erl`: robot URDF/Gazebo description (`my_robot.urdf`, `my_robot.gazebo`), `treasure_world.sdf`, launch files, EKF and RViz configs, vision nodes, PlanSys2 action performers, and mission controller
+- `src/ros2_navigation`: `slam_toolbox` mapping configuration, Nav2 parameters (`navigation.yaml`), and `mapping.launch.py` / `navigation.launch.py`
+- `src/treasure_hunt`: PDDL domain and problem files, waypoint coordinates (`locations.yaml`), and `oracle.launch.py`
+- `src/assignment_msg`: custom ROS 2 message definitions
+- `src/ros_aruco_opencv`: ArUco marker detector (`aruco_tracker_autostart`) and message packages

@@ -103,21 +103,19 @@
         <scan>
           <horizontal>
             <samples>720</samples>
-            <!--(max_angle-min_angle)/samples
-            * resolution -->
             <resolution>1</resolution>
             <min_angle>-3.14156</min_angle>
             <max_angle>3.14156</max_angle>
           </horizontal>
-          <!-- Dirty hack for fake lidar detections with ogre 1 rendering in VM -->
           <vertical>
-            <samples>32</samples>
-            <min_angle>-0.78</min_angle>
-            <max_angle>0.52</max_angle>
+            <samples>1</samples>
+            <resolution>1</resolution>
+            <min_angle>0.0</min_angle>
+            <max_angle>0.0</max_angle>
           </vertical>
         </scan>
         <range>
-          <min>0.1</min>
+          <min>0.25</min>
           <max>20.0</max>
           <resolution>0.01</resolution>
         </range>

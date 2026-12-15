@@ -3,7 +3,7 @@ from pathlib import Path
 
 from ament_index_python.packages import get_package_prefix, get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, TimerAction
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
@@ -51,15 +51,43 @@ def generate_launch_description():
         launch_arguments={'use_sim_time': 'True'}.items(),
     )
 
+    mission_controller_node = Node(
+        package='assignment2_erl',
+        executable='mission_controller',
+        name='mission_controller',
+        parameters=[
+            {
+                'first_waypoint': LaunchConfiguration('first_waypoint'),
+                'use_sim_time': True,
+            }
+        ],
+        prefix=log_prefix(log_dir, 'mission_controller.log'),
+        output='screen',
+    )
+
+    delayed_mission_controller = TimerAction(
+        period=5.0,
+        actions=[mission_controller_node],
+    )
+
     nodes = [
         Node(
             package='assignment2_erl',
             executable='image_detection_node',
             name='image_detection_node',
             parameters=[{'use_sim_time': True}],
-            prefix=log_prefix(log_dir, 'image_detection_node.log'),
+            prefix=log_prefix(log_dir, 'image_detection.log'),
             output='screen',
         ),
+        # Decommenta solo se image_annotator.cpp è un eseguibile separato in CMakeLists.txt
+        # Node(
+        #     package='assignment2_erl',
+        #     executable='image_annotator',
+        #     name='image_annotator',
+        #     parameters=[{'use_sim_time': True}],
+        #     prefix=log_prefix(log_dir, 'image_annotator.log'),
+        #     output='screen',
+        # ),
         Node(
             package='assignment2_erl',
             executable='move_to_action',
@@ -107,19 +135,7 @@ def generate_launch_description():
             prefix=log_prefix(log_dir, 'claim_treasure_action.log'),
             output='screen',
         ),
-        Node(
-            package='assignment2_erl',
-            executable='mission_controller',
-            name='mission_controller',
-            parameters=[
-                {
-                    'first_waypoint': LaunchConfiguration('first_waypoint'),
-                    'use_sim_time': True,
-                }
-            ],
-            prefix=log_prefix(log_dir, 'mission_controller.log'),
-            output='screen',
-        ),
+        delayed_mission_controller,
     ]
 
     return LaunchDescription(

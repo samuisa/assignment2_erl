@@ -9,7 +9,7 @@ ekf_filter_node:
     odom_frame: odom
     base_link_frame: link_chassis   # the base frame of OUR robot
     world_frame: odom               # we only estimate a continuous (odometric) pose
-
+    
     # Each sensor is configured with 15 booleans:
     #   [x,     y,     z,
     #    roll,  pitch, yaw,
