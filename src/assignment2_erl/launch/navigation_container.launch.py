@@ -7,6 +7,7 @@ from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, Time
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 
 def log_prefix(log_dir: Path, log_file: str) -> str:
@@ -28,6 +29,15 @@ def generate_launch_description():
         description='First clue waypoint (a, b, c or d).',
     )
 
+    use_sim_time_arg = DeclareLaunchArgument(
+        'use_sim_time',
+        default_value='false',
+        description='Usa /clock simulato (false sul robot reale).',
+    )
+
+    use_sim_time = LaunchConfiguration('use_sim_time')
+    use_sim_time_bool = ParameterValue(use_sim_time, value_type=bool)
+
     plansys2_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(plansys2_share, 'launch', 'plansys2_bringup_launch_monolithic.py')
@@ -48,7 +58,7 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(
             os.path.join(navigation_share, 'launch', 'navigation.launch.py')
         ),
-        launch_arguments={'use_sim_time': 'True'}.items(),
+        launch_arguments={'use_sim_time': use_sim_time}.items(),
     )
 
     mission_controller_node = Node(
@@ -58,7 +68,7 @@ def generate_launch_description():
         parameters=[
             {
                 'first_waypoint': LaunchConfiguration('first_waypoint'),
-                'use_sim_time': True,
+                'use_sim_time': use_sim_time_bool,
             }
         ],
         prefix=log_prefix(log_dir, 'mission_controller.log'),
@@ -75,7 +85,7 @@ def generate_launch_description():
             package='assignment2_erl',
             executable='image_detection_node',
             name='image_detection_node',
-            parameters=[{'use_sim_time': True}],
+            parameters=[{'use_sim_time': use_sim_time_bool}],
             prefix=log_prefix(log_dir, 'image_detection.log'),
             output='screen',
         ),
@@ -84,7 +94,7 @@ def generate_launch_description():
         #     package='assignment2_erl',
         #     executable='image_annotator',
         #     name='image_annotator',
-        #     parameters=[{'use_sim_time': True}],
+        #     parameters=[{'use_sim_time': use_sim_time_bool}],
         #     prefix=log_prefix(log_dir, 'image_annotator.log'),
         #     output='screen',
         # ),
@@ -97,7 +107,7 @@ def generate_launch_description():
                     'locations_file': os.path.join(
                         treasure_hunt_share, 'config', 'locations.yaml'
                     ),
-                    'use_sim_time': True,
+                    'use_sim_time': use_sim_time_bool,
                 }
             ],
             prefix=log_prefix(log_dir, 'move_to_action.log'),
@@ -107,7 +117,7 @@ def generate_launch_description():
             package='assignment2_erl',
             executable='search_marker_action',
             name='search_marker_action',
-            parameters=[{'use_sim_time': True}],
+            parameters=[{'use_sim_time': use_sim_time_bool}],
             prefix=log_prefix(log_dir, 'search_marker_action.log'),
             output='screen',
         ),
@@ -115,7 +125,7 @@ def generate_launch_description():
             package='assignment2_erl',
             executable='read_clue_action',
             name='read_clue_action',
-            parameters=[{'use_sim_time': True}],
+            parameters=[{'use_sim_time': use_sim_time_bool}],
             prefix=log_prefix(log_dir, 'read_clue_action.log'),
             output='screen',
         ),
@@ -123,7 +133,7 @@ def generate_launch_description():
             package='assignment2_erl',
             executable='pick_key_action',
             name='pick_key_action',
-            parameters=[{'use_sim_time': True}],
+            parameters=[{'use_sim_time': use_sim_time_bool}],
             prefix=log_prefix(log_dir, 'pick_key_action.log'),
             output='screen',
         ),
@@ -131,7 +141,7 @@ def generate_launch_description():
             package='assignment2_erl',
             executable='claim_treasure_action',
             name='claim_treasure_action',
-            parameters=[{'use_sim_time': True}],
+            parameters=[{'use_sim_time': use_sim_time_bool}],
             prefix=log_prefix(log_dir, 'claim_treasure_action.log'),
             output='screen',
         ),
@@ -139,5 +149,5 @@ def generate_launch_description():
     ]
 
     return LaunchDescription(
-        [first_waypoint_arg, plansys2_launch, oracle_launch, navigation_launch, *nodes]
+        [first_waypoint_arg, use_sim_time_arg, plansys2_launch, oracle_launch, navigation_launch, *nodes]
     )

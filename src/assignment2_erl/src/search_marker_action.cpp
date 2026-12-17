@@ -5,7 +5,6 @@
 #include <string>
 
 #include "assignment_msg/msg/aruco_info.hpp"
-#include "geometry_msgs/msg/twist.hpp"
 #include "lifecycle_msgs/msg/transition.hpp"
 #include "plansys2_executor/ActionExecutorClient.hpp"
 #include "rclcpp/rclcpp.hpp"
@@ -18,7 +17,6 @@ public:
   SearchMarkerAction()
   : plansys2::ActionExecutorClient("search_marker_action", 100ms)
   {
-    search_speed_ = declare_parameter<double>("search_angular_speed", 0.20);
     search_timeout_sec_ = declare_parameter<double>("search_timeout_sec", 25.0);
     recent_detection_age_sec_ = declare_parameter<double>("recent_detection_age_sec", 3.0);
 
@@ -31,13 +29,7 @@ public:
         std::lock_guard<std::mutex> lock(state_mutex_);
         latest_marker_id_ = msg->marker_id;
         latest_marker_time_ = std::chrono::steady_clock::now();
-
-        if (action_active_ && !completed_) {
-          stop_robot();
-        }
       });
-
-    cmd_pub_ = create_publisher<geometry_msgs::msg::Twist>("/cmd_vel", 10);
   }
 
   rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn
@@ -79,19 +71,16 @@ public:
       std::lock_guard<std::mutex> lock(state_mutex_);
       action_active_ = false;
     }
-    stop_robot();
     return ActionExecutorClient::on_deactivate(previous_state);
   }
 
 private:
   rclcpp::Subscription<assignment_msg::msg::ArucoInfo>::SharedPtr aruco_info_sub_;
-  rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr cmd_pub_;
   std::mutex state_mutex_;
   std::chrono::steady_clock::time_point started_at_;
   std::chrono::steady_clock::time_point latest_marker_time_;
   std::string target_location_;
   int32_t latest_marker_id_{0};
-  double search_speed_{0.35};
   double search_timeout_sec_{25.0};
   double recent_detection_age_sec_{3.0};
   bool action_active_{false};
@@ -115,13 +104,12 @@ private:
 
     const auto now = std::chrono::steady_clock::now();
 
-    // 1) Se il marker è già in /aruco_info (rilevato all'arrivo o durante la rotazione), stop e fine
+    // Se il marker è già in /aruco_info rilevato all'arrivo, termina.
     if (has_recent_marker_locked(now)) {
       completed_ = true;
       const int32_t marker_id = latest_marker_id_;
       const std::string location = target_location_;
       latest_marker_id_ = 0;
-      stop_robot();
       lock.unlock();
       RCLCPP_INFO(
         get_logger(), "Detected target marker %d at location '%s'",
@@ -133,24 +121,14 @@ private:
     const double elapsed = std::chrono::duration<double>(now - started_at_).count();
     if (elapsed > search_timeout_sec_) {
       completed_ = true;
-      stop_robot();
       lock.unlock();
       finish(false, 0.0, "Timed out searching for target marker");
       return;
     }
 
-    // 2) Altrimenti ruota sul posto finché /aruco_info non rileva un marker
-    geometry_msgs::msg::Twist command;
-    command.angular.z = search_speed_;
-    cmd_pub_->publish(command);
     send_feedback(
       std::min(elapsed / search_timeout_sec_, 0.9),
       "Searching for target marker");
-  }
-
-  void stop_robot()
-  {
-    cmd_pub_->publish(geometry_msgs::msg::Twist());
   }
 };
 

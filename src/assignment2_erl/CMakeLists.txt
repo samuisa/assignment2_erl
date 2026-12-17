@@ -100,6 +100,7 @@ add_executable(move_to_action src/move_to_action.cpp)
 ament_target_dependencies(move_to_action
   lifecycle_msgs
   nav2_msgs
+  nav_msgs
   plansys2_executor
   rclcpp
   rclcpp_action

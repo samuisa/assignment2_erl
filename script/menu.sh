@@ -27,9 +27,9 @@ case $choice in
         source install/local_setup.bash
 
         cd src/ 
-        # ros2 launch assignment2_erl spawn_assignment2.launch.py first_waypoint:=a > assignment2_erl/log/simulation.log 2>&1
+        ros2 launch assignment2_erl spawn_assignment2.launch.py first_waypoint:=a > assignment2_erl/log/simulation.log 2>&1
 
-        ros2 launch assignment2_erl spawn_assignment2.launch.py first_waypoint:=a 
+        # ros2 launch assignment2_erl spawn_assignment2.launch.py first_waypoint:=a 
         ;;
 
     2)
@@ -45,7 +45,7 @@ case $choice in
         source install/local_setup.bash
 
         cd src/ 
-        ros2 launch assignment2_erl spawn_assignment2.launch.py sim:=false robot_number:=1
+        ros2 launch assignment2_erl spawn_assignment_robot.launch.py first_waypoint:=a robot_number:=2
         ;;
 
     3)
@@ -100,7 +100,8 @@ case $choice in
         source /opt/ros/jazzy/setup.bash
         source install/local_setup.bash
 
-        ros2 run teleop_twist_keyboard teleop_twist_keyboard
+        ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r cmd_vel:=/rosbot_2/cmd_vel
+        # ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r cmd_vel:=/rosbot_2/cmd_vel
         ;;
         
     *)
